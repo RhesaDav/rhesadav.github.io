@@ -11,7 +11,7 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			<div className="flex min-h-screen flex-col bg-[#fbfaf8] text-slate-900 transition-colors dark:bg-[#11121a] dark:text-white">
+			<div className="flex min-h-screen flex-col bg-[#070a12] text-slate-100 transition-colors dark:bg-[#070a12] dark:text-white">
 				<AppHeader />
 				<div className="flex-1">{children}</div>
 				<UseScrollToTop />

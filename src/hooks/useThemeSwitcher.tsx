@@ -3,7 +3,7 @@ import { useEffect, useState, Dispatch, SetStateAction } from 'react';
 type Theme = 'light' | 'dark';
 
 const useThemeSwitcher = (): [Theme, Dispatch<SetStateAction<Theme>>] => {
-  const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setTheme] = useState<Theme>('dark');
 
   useEffect(() => {
     const storedTheme = localStorage.getItem('theme') as Theme;

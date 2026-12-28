@@ -10,11 +10,11 @@ const socialLinks = [
 
 function AppFooter() {
 	return (
-		<footer className="border-t border-slate-200/80 dark:border-white/10">
+		<footer className="border-t border-cyan-200/10 bg-[#070a12]">
 			<div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
 				<div>
-					<Link href="/" className="text-sm font-semibold tracking-tight text-slate-950 dark:text-white">Rhesa Davinanto</Link>
-					<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Full-stack software engineer</p>
+					<Link href="/" className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-white">Rhesa Davinanto</Link>
+					<p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600">Full-stack engineer // End of transmission</p>
 				</div>
 				<div className="flex items-center gap-2">
 					{socialLinks.map(({ name, link, icon: Icon }) => (
@@ -24,13 +24,13 @@ function AppFooter() {
 							target={name === 'Email' ? undefined : '_blank'}
 							rel={name === 'Email' ? undefined : 'noreferrer'}
 							aria-label={name}
-							className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:border-indigo-300 hover:bg-white hover:text-indigo-600 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-indigo-300"
+							className="flex h-10 w-10 items-center justify-center border border-white/10 text-slate-400 transition hover:border-cyan-300/40 hover:bg-cyan-300/10 hover:text-cyan-200"
 						>
 							<Icon aria-hidden="true" />
 						</a>
 					))}
 				</div>
-				<p className="text-xs text-slate-400">© {new Date().getFullYear()} Rhesa Davinanto</p>
+				<p className="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600">© {new Date().getFullYear()} / Player 001</p>
 			</div>
 		</footer>
 	);

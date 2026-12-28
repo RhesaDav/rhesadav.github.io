@@ -28,21 +28,21 @@ function ProjectsGrid({ data = [], loading = false, error = false }: Props) {
 	}, [data, searchProject, selectedCategory]);
 
 	return (
-		<section className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:px-10 lg:pb-28">
+		<section className="mx-auto max-w-7xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:px-10 lg:pb-28">
 			<div className="max-w-2xl">
-				<p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">Things I&apos;ve worked on</p>
-				<h1 className="mt-3 text-4xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-5xl dark:text-white">Projects</h1>
-				<p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">A selection of web and digital products, built to solve practical problems.</p>
+				<p className="font-mono text-[10px] uppercase tracking-[0.2em] text-violet-300">Mission board / project archive</p>
+				<h1 className="mt-3 text-4xl font-black uppercase tracking-[-0.05em] text-white sm:text-5xl">Select a mission</h1>
+				<p className="mt-4 text-base leading-7 text-slate-400">A field log of web products and systems built to solve practical problems.</p>
 			</div>
 
-			<div className="mt-9 flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white/80 p-3 sm:flex-row dark:border-white/10 dark:bg-white/[0.035]">
+			<div className="mt-9 flex flex-col gap-3 border border-cyan-200/10 bg-[#0b111d] p-3 sm:flex-row">
 				<label className="relative flex-1">
 					<FiSearch aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
 					<input
 						value={searchProject}
 						onChange={(event) => setSearchProject(event.target.value)}
-						className="h-12 w-full rounded-xl border border-transparent bg-slate-50 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white dark:bg-white/5 dark:text-white dark:focus:border-indigo-400/50 dark:focus:bg-white/[0.07]"
-						placeholder="Search projects"
+						className="h-12 w-full border border-white/5 bg-[#070a12] pl-11 pr-4 font-mono text-xs text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/40"
+						placeholder="Search mission files..."
 						aria-label="Search projects"
 					/>
 				</label>
@@ -51,7 +51,7 @@ function ProjectsGrid({ data = [], loading = false, error = false }: Props) {
 					id="project-category"
 					value={selectedCategory}
 					onChange={(event) => setSelectedCategory(event.target.value)}
-					className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 outline-none transition focus:border-indigo-300 dark:border-white/10 dark:bg-[#191a24] dark:text-slate-200 dark:focus:border-indigo-400/50"
+					className="h-12 border border-white/10 bg-[#070a12] px-4 font-mono text-xs uppercase tracking-wide text-slate-300 outline-none transition focus:border-cyan-300/40"
 				>
 					<option value="">All categories</option>
 					{categories.map((category) => <option key={category} value={category}>{category}</option>)}
