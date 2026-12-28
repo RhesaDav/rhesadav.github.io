@@ -42,12 +42,14 @@ export default function ProjectSingle({params}:{params: {id:string}}) {
           {data?.title}
         </p>
         <div className="flex">
-          <div className="flex items-center mr-10">
-            <FiClock className="text-xl text-ternary-dark dark:text-ternary-light" />
-            <span className="font-general-regular ml-2 leading-none text-primary-dark dark:text-primary-light">
-              {data?.publishDate}
-            </span>
-          </div>
+          {data?.publishDate && (
+            <div className="flex items-center mr-10">
+              <FiClock className="text-xl text-ternary-dark dark:text-ternary-light" />
+              <span className="font-general-regular ml-2 leading-none text-primary-dark dark:text-primary-light">
+                {data.publishDate}
+              </span>
+            </div>
+          )}
           <div className="flex items-center">
             <FiTag className="w-4 h-4 text-ternary-dark dark:text-ternary-light" />
             <span className="font-general-regular ml-2 leading-none text-primary-dark dark:text-primary-light">
@@ -56,6 +58,17 @@ export default function ProjectSingle({params}:{params: {id:string}}) {
           </div>
         </div>
       </div>
+
+      {data?.url && data.url !== '-' && (
+        <a
+          href={data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex mt-6 rounded-lg bg-indigo-500 px-5 py-3 font-general-medium text-white transition-colors hover:bg-indigo-600"
+        >
+          Visit project website
+        </a>
+      )}
 
       {/* Gallery */}
       <div className="grid grid-cols-1 sm:grid-cols-3 sm:gap-10 mt-12">
@@ -119,14 +132,16 @@ export default function ProjectSingle({params}:{params: {id:string}}) {
           </div> */}
 
           {/* Single project technologies */}
-          <div className="mb-7">
-            <p className="font-general-regular text-2xl font-semibold text-ternary-dark dark:text-ternary-light mb-2">
-              Technologies
-            </p>
-            <p className="font-general-regular text-primary-dark dark:text-ternary-light">
-              {data?.info.technologies[0].techs.join(', ')}
-            </p>
-          </div>
+          {!!data?.info.technologies[0]?.techs.length && (
+            <div className="mb-7">
+              <p className="font-general-regular text-2xl font-semibold text-ternary-dark dark:text-ternary-light mb-2">
+                Technologies
+              </p>
+              <p className="font-general-regular text-primary-dark dark:text-ternary-light">
+                {data.info.technologies[0].techs.join(', ')}
+              </p>
+            </div>
+          )}
 
           {/* Single project social sharing */}
           <div>
@@ -153,14 +168,14 @@ export default function ProjectSingle({params}:{params: {id:string}}) {
             {data?.content}
           </p>
 
-          <p className="text-primary-dark dark:text-primary-light text-2xl font-bold mb-7">Features</p>
-          {data?.info.features.map((details, index) => {
-            return (
-              details.feature.map((item,index) => (
-                  <p key={index} className="font-general-regular mb-5 text-lg text-ternary-dark dark:text-ternary-light">{`${String(index +1)}. ${item}`}</p>
-              ))
-            )
-          })}
+          {!!data?.info.features.length && (
+            <>
+              <p className="text-primary-dark dark:text-primary-light text-2xl font-bold mb-7">Features</p>
+              {data.info.features.flatMap((details) => details.feature).map((item, index) => (
+                <p key={index} className="font-general-regular mb-5 text-lg text-ternary-dark dark:text-ternary-light">{`${String(index + 1)}. ${item}`}</p>
+              ))}
+            </>
+          )}
         </div>
       </div>
 

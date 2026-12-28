@@ -125,5 +125,98 @@
         }
       ]
     }
+  },
+  {
+    "id": 4,
+    "title": "UnduhAset",
+    "url": "https://unduhaset.my.id/",
+    "category": [
+      "Web Application"
+    ],
+    "publishDate": "2026",
+    "images": [
+      "/images/unduhaset-logo.png"
+    ],
+    "content": "Platform layanan aset digital dengan dompet kredit dan pembayaran QRIS dinamis. Aplikasi mencakup frontend web, API, dan panel admin.",
+    "info": {
+      "technologies": [
+        {
+          "title": "Tools & Technologies",
+          "techs": [
+            "React",
+            "TypeScript",
+            "Vite",
+            "Tailwind CSS",
+            "Node.js",
+            "Express",
+            "Prisma",
+            "PostgreSQL"
+          ]
+        }
+      ],
+      "features": [
+        {
+          "title": "Features",
+          "feature": [
+            "Dompet kredit untuk transaksi pengguna.",
+            "Pembayaran melalui QRIS dinamis.",
+            "Layanan unduh aset digital.",
+            "Panel admin untuk mengelola pengguna, produk, dan layanan."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "title": "Dgtechpremium",
+    "url": "https://github.com/RhesaDav/dgtechpremium",
+    "category": [
+      "Web Application"
+    ],
+    "publishDate": "2026",
+    "images": [
+      "/images/dgtechpremium-logo.png"
+    ],
+    "content": "Platform membership dan pengelolaan langganan layanan digital, dengan dashboard member dan admin serta companion Chrome extension.",
+    "info": {
+      "technologies": [
+        {
+          "title": "Tools & Technologies",
+          "techs": [
+            "Next.js",
+            "React",
+            "TypeScript",
+            "Prisma",
+            "PostgreSQL",
+            "Chrome Extension"
+          ]
+        }
+      ],
+      "features": [
+        {
+          "title": "Features",
+          "feature": [
+            "Dashboard member untuk melihat profil, status langganan, dan produk yang tersedia.",
+            "Pengelolaan paket langganan, perpanjangan, dan upgrade prorata.",
+            "Panel admin untuk mengelola member, paket, dan produk.",
+            "Companion Chrome extension untuk akses member."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "title": "OshiStream",
+    "url": "https://oshistream.my.id/",
+    "category": ["Web Application"],
+    "publishDate": "",
+    "images": ["/images/oshistream-card.svg"],
+    "content": "Website OshiStream. Kunjungi situs proyek untuk melihat informasi terbaru.",
+    "info": {
+      "technologies": [],
+      "features": []
+    }
   }
 ]
