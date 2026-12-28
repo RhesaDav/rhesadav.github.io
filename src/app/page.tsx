@@ -1,9 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
-import { FiActivity, FiArrowRight, FiArrowUpRight, FiChevronDown, FiPlay, FiRadio, FiTarget } from 'react-icons/fi';
+import { FiActivity, FiArrowRight, FiArrowUpRight, FiPlay, FiRadio } from 'react-icons/fi';
 import ProjectSingle from '@/components/projects/ProjectSingle';
 import { projectsData } from '@/data/projectData';
 
@@ -16,18 +15,18 @@ export default function Home() {
 		<main className="game-shell">
 			<section className="game-hero relative isolate overflow-hidden border-b border-cyan-200/10">
 				<div className="game-grid absolute inset-0" aria-hidden="true" />
-				<div className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-70 sm:left-[25%] sm:w-[75%] lg:left-[37%] lg:w-[63%]">
+				<div className="absolute inset-y-0 right-0 z-[1] w-full sm:left-[25%] sm:w-[75%] lg:left-[37%] lg:w-[63%]">
 					<GameScene />
 				</div>
-				<div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070a12] via-[#070a12]/90 to-[#070a12]/20" aria-hidden="true" />
+				<div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-[#070a12] via-[#070a12]/90 to-[#070a12]/20" aria-hidden="true" />
 
 				<div className="relative mx-auto grid min-h-[650px] max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 lg:min-h-[740px] lg:grid-cols-[1.1fr_0.9fr] lg:px-10 lg:py-20">
 					<div className="relative z-10 max-w-2xl">
 						<div className="mb-8 flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-cyan-200/75">
-							<span className="inline-flex items-center gap-2 border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2"><FiRadio className="text-cyan-300" /> Connection stable</span>
-							<span className="text-slate-600">Build 2026.01</span>
+							<span className="inline-flex items-center gap-2 border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2"><FiRadio className="text-cyan-300" /> Engine online</span>
+							<span className="text-slate-600">Editor build 0.1.0</span>
 						</div>
-						<p className="font-mono text-xs tracking-[0.22em] text-violet-300">PLAYER 001 / FULL-STACK ENGINEER</p>
+						<p className="font-mono text-xs tracking-[0.22em] text-violet-300">GAME DEV WORKSPACE / PORTFOLIO BUILD</p>
 						<h1 className="mt-5 text-5xl font-black uppercase leading-[0.9] tracking-[-0.06em] text-white sm:text-7xl xl:text-[5.75rem]">
 							Rhesa<br />
 							<span className="game-title-glow text-cyan-200">Davinanto</span>
@@ -38,7 +37,7 @@ export default function Home() {
 
 						<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 							<Link href="/projects" className="game-button-primary inline-flex items-center justify-center gap-3 px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em]">
-								<FiPlay aria-hidden="true" /> Start exploring <FiArrowRight aria-hidden="true" />
+								<FiPlay aria-hidden="true" /> Explore projects <FiArrowRight aria-hidden="true" />
 							</Link>
 							<Link href="/about" className="game-button-secondary inline-flex items-center justify-center gap-3 px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em]">
 								<FiActivity aria-hidden="true" /> Player profile
@@ -52,40 +51,6 @@ export default function Home() {
 						</div>
 					</div>
 
-					<div className="relative z-10 mx-auto hidden w-full max-w-sm lg:block">
-						<div className="absolute -inset-4 border border-cyan-200/10 bg-[#080e1a]/30" />
-						<div className="relative border border-cyan-200/25 bg-[#090e19]/90 p-4 shadow-[0_0_70px_-35px_rgba(34,211,238,0.75)] backdrop-blur-md">
-							<div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3 font-mono text-[9px] uppercase tracking-[0.16em]">
-								<span className="text-cyan-200">Identity card</span>
-								<span className="text-slate-600">ID: RD-001</span>
-							</div>
-							<div className="flex items-center gap-4">
-								<div className="relative h-24 w-24 shrink-0 overflow-hidden border border-cyan-200/30 bg-slate-900">
-									<Image src="/images/profile.jpeg" alt="Rhesa Davinanto" fill sizes="96px" className="object-cover" />
-								</div>
-								<div>
-									<p className="font-mono text-[9px] uppercase tracking-[0.16em] text-violet-300">Class</p>
-									<p className="mt-1 text-lg font-bold uppercase leading-tight text-white">Full-stack<br />engineer</p>
-									<p className="mt-3 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.13em] text-emerald-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> Profile loaded</p>
-								</div>
-							</div>
-							<div className="mt-5 grid grid-cols-2 gap-2">
-								<div className="border border-white/10 bg-white/[0.025] p-3">
-									<p className="font-mono text-[9px] uppercase tracking-[0.15em] text-slate-500">Project files</p>
-									<p className="mt-1 font-mono text-2xl font-bold text-cyan-200">{String(projectsData.length).padStart(2, '0')}</p>
-								</div>
-								<div className="border border-white/10 bg-white/[0.025] p-3">
-									<p className="font-mono text-[9px] uppercase tracking-[0.15em] text-slate-500">Loadout</p>
-									<p className="mt-2 text-xs font-semibold text-violet-200">React / Node.js</p>
-								</div>
-							</div>
-							<div className="mt-3 flex items-center justify-between border border-cyan-300/15 bg-cyan-300/[0.045] px-3 py-2 font-mono text-[9px] uppercase tracking-[0.13em] text-slate-400">
-								<span className="inline-flex items-center gap-2"><FiTarget className="text-cyan-300" /> Objective</span>
-								<span className="text-cyan-100">Build something useful</span>
-							</div>
-						</div>
-						<div className="absolute -bottom-5 -right-5 flex h-12 w-12 items-center justify-center border border-violet-300/30 bg-[#130d24] text-violet-200 shadow-lg"><FiChevronDown /></div>
-					</div>
 				</div>
 			</section>
 

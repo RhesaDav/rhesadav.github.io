@@ -284,6 +284,74 @@ a {
 	text-shadow: 0 0 38px rgba(34,211,238,0.24);
 }
 
+.game-pad {
+	display: flex;
+	width: 38px;
+	height: 38px;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid rgba(103,232,249,0.28);
+	background: rgba(7,10,18,0.78);
+	color: rgba(207,250,254,0.82);
+	backdrop-filter: blur(10px);
+	touch-action: none;
+	transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease, transform 130ms ease;
+}
+
+.game-pad:hover,
+.game-pad.is-active {
+	transform: scale(0.96);
+	border-color: rgba(103,232,249,0.8);
+	background: rgba(34,211,238,0.2);
+	color: #cffafe;
+}
+
+.engine-editor {
+	background: radial-gradient(ellipse at 53% 43%, rgba(20, 52, 82, 0.38), transparent 57%);
+}
+
+.engine-viewport {
+	cursor: grab;
+	outline: none;
+}
+
+.engine-viewport:active {
+	cursor: grabbing;
+}
+
+.engine-tool-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	border: 1px solid rgba(255,255,255,0.07);
+	background: rgba(255,255,255,0.035);
+	padding: 0.35rem 0.5rem;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 8px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #94a3b8;
+	transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.engine-tool-button:hover,
+.engine-tool-button.is-active {
+	border-color: rgba(103,232,249,0.34);
+	background: rgba(34,211,238,0.1);
+	color: #cffafe;
+}
+
+.engine-tool-button.is-running {
+	border-color: rgba(52,211,153,0.3);
+	background: rgba(16,185,129,0.11);
+	color: #a7f3d0;
+}
+
+.engine-tool-button:focus-visible {
+	outline: 1px solid #67e8f9;
+	outline-offset: 2px;
+}
+
 /* Scroll to top style */
 .scrollToTop {
 	@apply bg-indigo-600;
