@@ -1,16 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
-import AppHeader from '@/components/shared/AppHeader';
-import UseScrollToTop from '@/hooks/useScrollToTop';
 import DefaultLayout from '@/components/layout/DefaultLayout';
-import { AnimatePresence } from 'framer-motion';
-
-const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'RhesaDav',
-  description: 'Rhesa Davinanto Web Portfolio',
+  title: 'Rhesa Davinanto — Full-stack Software Engineer',
+  description: 'Portfolio of Rhesa Davinanto, a full-stack software engineer building useful web products.',
 };
 
 export default function RootLayout({
@@ -20,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className="font-general-variable antialiased">
         <DefaultLayout>
             {children}
         </DefaultLayout>

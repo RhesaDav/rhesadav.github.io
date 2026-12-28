@@ -1,70 +1,38 @@
-import {
-	FiGithub,
-	FiTwitter,
-	FiLinkedin,
-	FiGlobe,
-	FiYoutube,
-	FiInstagram,
-	FiMail,
-} from 'react-icons/fi';
-import AppFooterCopyright from './AppFooterCopyright';
+import Link from 'next/link';
+import { FiGithub, FiInstagram, FiLinkedin, FiMail } from 'react-icons/fi';
 
 const socialLinks = [
-	{
-		name: 'rhesadav48@gmail.com',
-		icon: <FiMail />,
-		link: 'mailto:rhesadav48@gmail.com?body=Hello!!'
-	},
-	{
-		name: 'Rhesa Davinanto',
-		icon: <FiInstagram />,
-		link: 'https://www.instagram.com/rhesadavinanto/'
-	},
-	{
-		name: 'Rhesa Davinanto',
-		icon: <FiLinkedin />,
-		link: 'https://www.linkedin.com/in/rhesa-davinanto/'
-	},
-	{
-		name: 'RhesaDav',
-		icon: <FiGithub />,
-		link: 'https://github.com/RhesaDav'
-	},
-	{
-		name: 'Rhesa Web',
-		icon: <FiGlobe />,
-		link: '/',
-	},
+	{ name: 'Email', link: 'mailto:rhesadav48@gmail.com', icon: FiMail },
+	{ name: 'Instagram', link: 'https://www.instagram.com/rhesadavinanto/', icon: FiInstagram },
+	{ name: 'LinkedIn', link: 'https://www.linkedin.com/in/rhesa-davinanto/', icon: FiLinkedin },
+	{ name: 'GitHub', link: 'https://github.com/RhesaDav', icon: FiGithub },
 ];
 
 function AppFooter() {
 	return (
-		<div className="container mx-auto">
-			<div className="pt-20 sm:pt-30 pb-8 mt-20 border-t-2 border-primary-light dark:border-secondary-dark">
-				{/* Footer social links */}
-				<div className="font-general-regular flex flex-col justify-center items-center mb-12 sm:mb-28">
-					<p className="text-3xl sm:text-4xl text-primary-dark dark:text-primary-light mb-5">
-						Follow me
-					</p>
-					<ul className="flex gap-4 sm:gap-8">
-						{socialLinks.map((link, index) => (
-							<a
-								href={link.link}
-								target="__blank"
-								key={index}
-								className="text-gray-400 hover:text-indigo-500 dark:hover:text-indigo-400 cursor-pointer rounded-lg bg-gray-50 dark:bg-ternary-dark hover:bg-gray-100 shadow-sm p-4 duration-300"
-							>
-								<i className="text-xl sm:text-2xl md:text-3xl">
-									{link.icon}
-								</i>
-							</a>
-						))}
-					</ul>
+		<footer className="border-t border-slate-200/80 dark:border-white/10">
+			<div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+				<div>
+					<Link href="/" className="text-sm font-semibold tracking-tight text-slate-950 dark:text-white">Rhesa Davinanto</Link>
+					<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Full-stack software engineer</p>
 				</div>
-
-				<AppFooterCopyright />
+				<div className="flex items-center gap-2">
+					{socialLinks.map(({ name, link, icon: Icon }) => (
+						<a
+							key={name}
+							href={link}
+							target={name === 'Email' ? undefined : '_blank'}
+							rel={name === 'Email' ? undefined : 'noreferrer'}
+							aria-label={name}
+							className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:border-indigo-300 hover:bg-white hover:text-indigo-600 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-indigo-300"
+						>
+							<Icon aria-hidden="true" />
+						</a>
+					))}
+				</div>
+				<p className="text-xs text-slate-400">© {new Date().getFullYear()} Rhesa Davinanto</p>
 			</div>
-		</div>
+		</footer>
 	);
 }
 

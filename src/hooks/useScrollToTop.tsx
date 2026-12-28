@@ -1,53 +1,27 @@
-'use client'
-import { useState, useEffect } from 'react';
+'use client';
+
+import { useEffect, useState } from 'react';
 import { FiChevronUp } from 'react-icons/fi';
 
-function useScrollToTop() {
-	const [showScroll, setShowScroll] = useState(false);
+export default function UseScrollToTop() {
+	const [visible, setVisible] = useState(false);
 
 	useEffect(() => {
-		window.addEventListener('scroll', scrollToTop);
-		return function cleanup() {
-			window.removeEventListener('scroll', scrollToTop);
-		};
-	});
+		const updateVisibility = () => setVisible(window.scrollY > 480);
+		updateVisibility();
+		window.addEventListener('scroll', updateVisibility, { passive: true });
+		return () => window.removeEventListener('scroll', updateVisibility);
+	}, []);
 
-	const scrollToTop = () => {
-		if (!showScroll && window.pageYOffset > 400) {
-			setShowScroll(true);
-		} else if (showScroll && window.pageYOffset <= 400) {
-			setShowScroll(false);
-		}
-	};
-
-	const backToTop = () => {
-		window.scrollTo({
-			top: 0,
-			behavior: 'smooth',
-		});
-	};
-
-	if (typeof window !== 'undefined') {
-		window.addEventListener('scroll', scrollToTop);
-	}
-
+	if (!visible) return null;
 	return (
-		<>
-			<FiChevronUp
-				className="scrollToTop"
-				onClick={backToTop}
-				style={{
-					height: 40,
-					width: 40,
-					padding: 7,
-					borderRadius: 50,
-					right: 50,
-					bottom: 50,
-					display: showScroll ? 'flex' : 'none',
-				}}
-			/>
-		</>
+		<button
+			type="button"
+			onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+			aria-label="Scroll back to top"
+			className="fixed bottom-5 right-5 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 text-white shadow-lg transition hover:-translate-y-1 hover:bg-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+		>
+			<FiChevronUp aria-hidden="true" />
+		</button>
 	);
 }
-
-export default useScrollToTop;

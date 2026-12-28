@@ -1,61 +1,44 @@
-'use client'
+'use client';
+
 import { ProjectTypes } from '@/helpers/types/project';
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { FiArrowUpRight } from 'react-icons/fi';
 
-const imageStyle = { maxWidth: '100%', height: 'auto' };
+const ProjectSingle = (project: ProjectTypes) => {
+	const isBrandArtwork = ['UnduhAset', 'Dgtechpremium', 'OshiStream'].includes(project.title);
 
-type Props = {
-    id: number;
-    img: string;
-    title: string;
-    category: string;
-}
-
-const ProjectSingle = (props: ProjectTypes) => {
 	return (
-		<motion.div
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1, transition: {
-                delay: 1
-            } }}
-			transition={{
-				ease: 'easeInOut',
-				duration: 0.7,
-				delay: 0.15,
-			}}
-			whileHover={{
-				scale: 1.1,
-			}}
+		<Link
+			href={`/projects/${project.id}`}
+			aria-label={`View ${project.title} project details`}
+			className="group block overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_36px_-26px_rgba(15,23,42,0.32)] transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_24px_55px_-30px_rgba(79,70,229,0.32)] dark:border-white/10 dark:bg-[#191a24] dark:hover:border-indigo-400/30"
 		>
-			<Link
-				href="/projects/[id]"
-				as={'/projects/' + props.id}
-				aria-label="Single Project"
-				passHref
-			>
-				<div className="rounded-xl shadow-lg hover:shadow-xl cursor-pointer mb-10 sm:mb-0 bg-secondary-light dark:bg-ternary-dark">
-					<div>
-						<Image
-							src={props.images[0]}
-							className="rounded-t-xl border-none object-cover h-72"
-							alt="Single Project"
-							width={500}
-							height={240}
-						/>
-					</div>
-					<div className="text-center px-4 py-6">
-						<p className="font-general-medium text-xl md:text-2xl text-ternary-dark dark:text-ternary-light mb-2">
-							{props.title}
-						</p>
-						<span className="text-lg text-ternary-dark dark:text-ternary-light">
-							{props.category}
-						</span>
-					</div>
+			<div className={`relative aspect-[1.55] overflow-hidden ${isBrandArtwork ? 'bg-slate-100 dark:bg-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+				<Image
+					src={project.images[0]}
+					alt={`${project.title} project preview`}
+					fill
+					loading="lazy"
+					className={`transition duration-500 group-hover:scale-[1.035] ${isBrandArtwork ? 'object-contain p-7' : 'object-cover'}`}
+					sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 360px"
+				/>
+				<div className="absolute left-4 top-4 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur dark:border-white/10 dark:bg-slate-950/75 dark:text-white">
+					{project.category.join(' · ')}
 				</div>
-			</Link>
-		</motion.div>
+			</div>
+			<div className="flex items-center justify-between gap-4 px-5 py-5 sm:px-6">
+				<div>
+					<h3 className="text-lg font-semibold tracking-tight text-slate-950 transition group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-300">
+						{project.title}
+					</h3>
+					<p className="mt-1 text-sm text-slate-500 dark:text-slate-400">View project details</p>
+				</div>
+				<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition group-hover:border-indigo-600 group-hover:bg-indigo-600 group-hover:text-white dark:border-white/10 dark:text-slate-200">
+					<FiArrowUpRight aria-hidden="true" />
+				</span>
+			</div>
+		</Link>
 	);
 };
 

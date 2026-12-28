@@ -3,7 +3,7 @@ export type LangLevel = 'Beginner' | 'Intermediate' | 'Professional'
 export type AboutMeTypes = {
   fullName: string
   title: string
-  experience: string
+  experience?: string
   passions: string[]
   languages: {
     name: string
