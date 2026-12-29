@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { Studio } from './Studio';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrthographicCamera } from '@react-three/drei';
@@ -106,6 +106,12 @@ function RoomCameraFit({ cameraRef }: { cameraRef: React.RefObject<THREE.Orthogr
 	return null;
 }
 
+const RoomHint = createContext<(value: string) => void>(() => {});
+const destinations: Record<string,string> = {
+	projects: 'Open selected projects', experience: 'Explore engineering experience',
+	about: 'Meet Rhesa', contact: 'Open contact details', hero: 'Back to the introduction',
+};
+
 function InteractiveObject({
 	center,
 	section,
@@ -115,13 +121,14 @@ function InteractiveObject({
 	section: string;
 	children: React.ReactNode;
 }) {
+	const showHint = useContext(RoomHint);
 	const [hovered, setHovered] = useState(false);
 	return (
 		<group
 			position={center}
 			scale={hovered ? 1.045 : 1}
-			onPointerOver={(event) => { event.stopPropagation(); setHovered(true); }}
-			onPointerOut={(event) => { event.stopPropagation(); setHovered(false); }}
+			onPointerOver={(event) => { event.stopPropagation(); setHovered(true); showHint(destinations[section]); }}
+			onPointerOut={(event) => { event.stopPropagation(); setHovered(false); showHint(''); }}
 			onClick={(event) => {
 				event.stopPropagation();
 				const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,9 +157,11 @@ function DeveloperRoom() {
 }
 
 export default function RoomCanvas() {
+	const [hint, setHint] = useState('');
 	const cameraRef = useRef<THREE.OrthographicCamera>(null);
 
 	return (
+		<>
 		<Canvas
 			shadows
 			orthographic
@@ -164,7 +173,9 @@ export default function RoomCanvas() {
 		>
 			<OrthographicCamera manual ref={cameraRef} makeDefault position={[10, 9, 10]} zoom={1} near={0.1} far={80} />
 			<RoomCameraFit cameraRef={cameraRef} />
-			<DeveloperRoom />
+			<RoomHint.Provider value={setHint}><DeveloperRoom /></RoomHint.Provider>
 		</Canvas>
+		<p className="pointer-events-none absolute left-4 top-4 rounded-xl border border-border bg-background px-4 py-2 font-mono text-xs text-muted">{hint || 'Select an object to explore the room'}</p>
+		</>
 	);
 }
