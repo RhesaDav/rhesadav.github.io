@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { Studio } from './Studio';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrthographicCamera } from '@react-three/drei';
 import { gsap } from 'gsap';
@@ -8,13 +9,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import RoomFallback from '@/components/room/RoomFallback';
 import {
-	BackWall,
 	Bookshelf,
 	Chair,
 	Desk,
-	Floor,
 	Lamp,
-	LeftWall,
 	Monitor,
 	Phone,
 	RoomLighting,
@@ -78,45 +76,31 @@ function RoomCameraFit({ cameraRef }: { cameraRef: React.RefObject<THREE.Orthogr
 		const pose: CameraPose = { x: 0, y: 1, z: 0, zoom: heroZoom };
 		const main = document.getElementById('portfolio-main');
 		if (!main) return;
-		const mobileScroller = window.matchMedia('(max-width: 1023px)').matches;
+
 		const applyPose = () => {
-			const target = new THREE.Vector3(pose.x, pose.y, pose.z);
-			camera.position.copy(target).add(cameraOffset);
-			camera.lookAt(target);
+			camera.position.set(pose.x,pose.y,pose.z).add(cameraOffset);
 			camera.zoom = pose.zoom;
 			camera.updateProjectionMatrix();
 			invalidate();
 		};
-		const timeline = gsap.timeline({
-			scrollTrigger: {
-				trigger: main,
-				...(mobileScroller ? { scroller: main } : {}),
-				start: 'top top',
-				end: () => `+=${Math.max(1, main.scrollHeight - (mobileScroller ? main.clientHeight : window.innerHeight))}`,
-				scrub: 0.8,
-				invalidateOnRefresh: true,
-			},
-		});
-		const mainTop = main.getBoundingClientRect().top + window.scrollY;
-		const scrollRange = Math.max(1, main.scrollHeight - (mobileScroller ? main.clientHeight : window.innerHeight));
-		let previousProgress = 0;
+		const timeline = gsap.timeline({ paused: true });
+		let last = 0;
 		for (const section of sectionPoses) {
 			const element = document.getElementById(section.id);
 			if (!element) continue;
-			const sectionTop = mobileScroller
-				? element.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop
-				: element.getBoundingClientRect().top + window.scrollY - mainTop;
-			const progress = Math.max(previousProgress, gsap.utils.clamp(0.08, 0.98, sectionTop / scrollRange));
-			const target = section.target;
+			const end = element.offsetTop - main.offsetTop;
+			const duration = Math.min(end - last, window.innerHeight * .7);
+			const [x,y,z] = section.target;
 			timeline.to(pose, {
-				x: target[0], y: target[1], z: target[2], zoom: heroZoom * section.factor,
-				duration: Math.max(0.001, progress - previousProgress), ease: 'power2.inOut', onUpdate: applyPose,
-			}, previousProgress);
-			previousProgress = progress;
+				x, y, z, zoom: heroZoom * section.factor,
+				duration, ease: 'power2.inOut', onUpdate: applyPose,
+			}, end-duration);
+			last = end;
 		}
-		timeline.to({}, { duration: Math.max(0.001, 1 - previousProgress) }, previousProgress);
-		ScrollTrigger.refresh();
-		return () => { timeline.scrollTrigger?.kill(); timeline.kill(); };
+		const trigger = ScrollTrigger.create({
+			animation: timeline, start: 0, end: last, scrub: true,
+		});
+		return () => { trigger.kill(); timeline.kill(); };
 	}, [cameraRef, invalidate, size.width, size.height]);
 
 	return null;
@@ -153,9 +137,7 @@ function DeveloperRoom() {
 	return (
 		<>
 			<RoomLighting />
-			<Floor />
-			<BackWall />
-			<LeftWall />
+			<Studio />
 			<InteractiveObject center={[0, 0.8, -3.2]} section="projects"><Desk /></InteractiveObject>
 			<InteractiveObject center={[0, 1.5, -3.5]} section="projects"><Monitor /></InteractiveObject>
 			<InteractiveObject center={[-1.1, 1.3, -3.3]} section="hero"><Lamp /></InteractiveObject>
@@ -172,6 +154,7 @@ export default function RoomCanvas() {
 
 	return (
 		<Canvas
+			shadows
 			orthographic
 			frameloop="demand"
 			dpr={[1, 1.5]}
@@ -179,7 +162,7 @@ export default function RoomCanvas() {
 			camera={{ position: [10, 9, 10], zoom: 1, near: 0.1, far: 80 }}
 			fallback={<RoomFallback />}
 		>
-			<OrthographicCamera ref={cameraRef} makeDefault position={[10, 9, 10]} zoom={1} near={0.1} far={80} />
+			<OrthographicCamera manual ref={cameraRef} makeDefault position={[10, 9, 10]} zoom={1} near={0.1} far={80} />
 			<RoomCameraFit cameraRef={cameraRef} />
 			<DeveloperRoom />
 		</Canvas>

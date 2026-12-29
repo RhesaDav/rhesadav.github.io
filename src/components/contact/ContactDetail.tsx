@@ -18,7 +18,7 @@ export default function ContactDetails() {
 							<Icon aria-hidden="true" className="shrink-0 text-accent" />
 							<span className="min-w-0 flex-1">
 								<span className="block font-mono text-xs text-muted">{name}</span>
-								<span className="mt-2 block truncate text-sm text-text">{value}</span>
+								<span className="mt-2 block wrap-anywhere text-sm text-text">{value}</span>
 							</span>
 							<FiArrowUpRight aria-hidden="true" className="shrink-0 text-muted transition-colors group-hover:text-accent" />
 						</a>
