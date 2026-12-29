@@ -1,24 +1,13 @@
-'use client';
+import AppHeader from '@/components/shared/AppHeader';
 
-import { useState } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import AppHeader from '../shared/AppHeader';
-import AppFooter from '../shared/AppFooter';
-import UseScrollToTop from '@/hooks/useScrollToTop';
-
-const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
-	const [queryClient] = useState(() => new QueryClient());
-
+export default function DefaultLayout({ children }: { children: React.ReactNode }) {
 	return (
-		<QueryClientProvider client={queryClient}>
-			<div className="flex min-h-screen flex-col bg-[#070a12] text-slate-100 transition-colors dark:bg-[#070a12] dark:text-white">
-				<AppHeader />
-				<div className="flex-1">{children}</div>
-				<UseScrollToTop />
-				<AppFooter />
-			</div>
-		</QueryClientProvider>
+		<div className="min-h-screen bg-background text-text">
+			<a href="#portfolio-main" className="absolute left-4 top-4 z-[60] -translate-y-20 rounded-xl bg-accent px-4 py-3 font-semibold text-background focus:translate-y-0">
+				Skip to content
+			</a>
+			<AppHeader />
+			{children}
+		</div>
 	);
-};
-
-export default DefaultLayout;
+}

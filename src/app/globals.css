@@ -1,406 +1,132 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-html,
-body {
-	padding: 0;
-	margin: 0;
-	font-family: 'GeneralSans-Variable';
+@theme {
+	--color-background: #0B0E17;
+	--color-surface: #151A28;
+	--color-border: #262D40;
+	--color-text: #E8EAF2;
+	--color-muted: #9AA3B8;
+	--color-accent: #FFB454;
+	--color-screen: #5B8CFF;
+	--font-heading: var(--font-space-grotesk);
+	--font-body: var(--font-inter);
+	--font-mono: var(--font-jetbrains-mono);
+	--radius-xl: 12px;
 }
 
 html {
 	scroll-behavior: smooth;
+	scroll-padding-top: 4rem;
 }
 
 body {
 	min-height: 100vh;
-	background: #070a12;
-	color: #f8fafc;
-	transition: background-color 240ms ease, color 240ms ease;
+	background: var(--color-background);
+	color: var(--color-text);
+	font-family: var(--font-inter), sans-serif;
 }
 
-html.dark body {
-	background: #11121a;
-	color: #f8fafc;
+.room-stage {
+	--room-height: clamp(12rem, 45svh, 28rem);
+	position: fixed;
+	z-index: 2;
+	top: 4rem;
+	left: 0;
+	right: 0;
+	height: var(--room-height);
+	background: var(--color-background);
+}
+
+.room-stage canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.portfolio-scroll-panel {
+	position: relative;
+	z-index: 1;
+	padding-top: var(--room-height);
+}
+
+.portfolio-scroll-panel > section {
+	background: transparent;
+}
+
+.portfolio-scroll-panel #hero > div > div {
+	width: 100%;
+	max-width: 480px;
+}
+
+@media (min-width: 1024px) {
+	.room-stage {
+		left: max(50vw, calc((100vw - 80rem) / 2 + 34rem));
+		height: calc(100vh - 4rem);
+	}
+
+	.portfolio-scroll-panel {
+		padding-top: 0;
+	}
+
+	.portfolio-scroll-panel > section > div {
+		width: min(480px, calc(100vw - 2rem));
+		margin-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));
+		margin-right: 0;
+	}
+
+	.portfolio-scroll-panel > footer > div {
+		width: min(480px, calc(100vw - 2rem));
+		margin-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));
+		margin-right: 0;
+	}
+}
+
+@media (max-width: 1023px) {
+	.portfolio-scroll-panel {
+		position: fixed;
+		top: calc(4rem + var(--room-height));
+		right: 0;
+		bottom: 0;
+		left: 0;
+		overflow-y: auto;
+		overscroll-behavior-y: contain;
+		-webkit-overflow-scrolling: touch;
+		padding-top: 0;
+		background: var(--color-background);
+		scroll-padding-top: 1rem;
+	}
+
+	.portfolio-scroll-panel #hero > div {
+		min-height: 0;
+	}
 }
 
 ::selection {
-	background: #c7d2fe;
-	color: #1e1b4b;
+	background: var(--color-accent);
+	color: var(--color-background);
 }
 
-a {
-	color: inherit;
-	text-decoration: none;
-}
-
-* {
-	box-sizing: border-box;
-}
-
-/* Fonts */
-@font-face {
-	font-family: 'GeneralSans-Variable';
-	src: url('../../public/fonts/GeneralSans-Variable.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Variable.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Variable.ttf') format('truetype');
-	font-weight: 200 700;
-	font-display: swap;
-	font-style: normal;
-}
-
-.font-general-variable {
-	font-family: 'GeneralSans-Variable';
-}
-
-@font-face {
-	font-family: 'GeneralSans-VariableItalic';
-	src: url('../../public/fonts/GeneralSans-VariableItalic.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-VariableItalic.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-VariableItalic.ttf') format('truetype');
-	font-weight: 200 700;
-	font-display: swap;
-	font-style: italic;
-}
-
-.font-general-variable-italic {
-	font-family: 'GeneralSans-VariableItalic';
-}
-
-@font-face {
-	font-family: 'GeneralSans-Extralight';
-	src: url('../../public/fonts/GeneralSans-Extralight.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Extralight.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Extralight.ttf') format('truetype');
-	font-weight: 200;
-	font-display: swap;
-	font-style: normal;
-}
-
-.font-general-extralight {
-	font-family: 'GeneralSans-Extralight';
-}
-
-@font-face {
-	font-family: 'GeneralSans-ExtralightItalic';
-	src: url('../../public/fonts/GeneralSans-ExtralightItalic.woff2')
-			format('woff2'),
-		url('../../public/fonts/GeneralSans-ExtralightItalic.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-ExtralightItalic.ttf')
-			format('truetype');
-	font-weight: 200;
-	font-display: swap;
-	font-style: italic;
-}
-
-.font-general-extralight-italic {
-	font-family: 'GeneralSans-ExtralightItalic';
-}
-
-@font-face {
-	font-family: 'GeneralSans-Light';
-	src: url('../../public/fonts/GeneralSans-Light.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Light.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Light.ttf') format('truetype');
-	font-weight: 300;
-	font-display: swap;
-	font-style: normal;
-}
-
-.font-general-light {
-	font-family: 'GeneralSans-Light';
-}
-
-@font-face {
-	font-family: 'GeneralSans-LightItalic';
-	src: url('../../public/fonts/GeneralSans-LightItalic.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-LightItalic.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-LightItalic.ttf') format('truetype');
-	font-weight: 300;
-	font-display: swap;
-	font-style: italic;
-}
-
-.font-general-light-italic {
-	font-family: 'GeneralSans-LightItalic';
-}
-
-@font-face {
-	font-family: 'GeneralSans-Regular';
-	src: url('../../public/fonts/GeneralSans-Regular.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Regular.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Regular.ttf') format('truetype');
-	font-weight: 400;
-	font-display: swap;
-	font-style: normal;
-}
-
-.font-general-regular {
-	font-family: 'GeneralSans-Regular';
-}
-
-@font-face {
-	font-family: 'GeneralSans-Italic';
-	src: url('../../public/fonts/GeneralSans-Italic.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Italic.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Italic.ttf') format('truetype');
-	font-weight: 400;
-	font-display: swap;
-	font-style: italic;
-}
-
-.font-general-italic {
-	font-family: 'GeneralSans-Italic';
-}
-
-@font-face {
-	font-family: 'GeneralSans-Medium';
-	src: url('../../public/fonts/GeneralSans-Medium.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Medium.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Medium.ttf') format('truetype');
-	font-weight: 500;
-	font-display: swap;
-	font-style: normal;
-}
-
-.font-general-medium {
-	font-family: 'GeneralSans-Medium';
-}
-
-@font-face {
-	font-family: 'GeneralSans-MediumItalic';
-	src: url('../../public/fonts/GeneralSans-MediumItalic.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-MediumItalic.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-MediumItalic.ttf') format('truetype');
-	font-weight: 500;
-	font-display: swap;
-	font-style: italic;
-}
-
-.font-general-medium-italic {
-	font-family: 'GeneralSans-MediumItalic';
-}
-
-@font-face {
-	font-family: 'GeneralSans-Semibold';
-	src: url('../../public/fonts/GeneralSans-Semibold.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Semibold.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Semibold.ttf') format('truetype');
-	font-weight: 600;
-	font-display: swap;
-	font-style: normal;
-}
-
-.font-general-semibold {
-	font-family: 'GeneralSans-Semibold';
-}
-
-@font-face {
-	font-family: 'GeneralSans-SemiboldItalic';
-	src: url('../../public/fonts/GeneralSans-SemiboldItalic.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-SemiboldItalic.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-SemiboldItalic.ttf') format('truetype');
-	font-weight: 600;
-	font-display: swap;
-	font-style: italic;
-}
-
-.font-general-semibold-italic {
-	font-family: 'GeneralSans-SemiboldItalic';
-}
-
-@font-face {
-	font-family: 'GeneralSans-Bold';
-	src: url('../../public/fonts/GeneralSans-Bold.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-Bold.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-Bold.ttf') format('truetype');
-	font-weight: 700;
-	font-display: swap;
-	font-style: normal;
-}
-
-.font-general-bold {
-	font-family: 'GeneralSans-Bold';
-}
-
-@font-face {
-	font-family: 'GeneralSans-BoldItalic';
-	src: url('../../public/fonts/GeneralSans-BoldItalic.woff2') format('woff2'),
-		url('../../public/fonts/GeneralSans-BoldItalic.woff') format('woff'),
-		url('../../public/fonts/GeneralSans-BoldItalic.ttf') format('truetype');
-	font-weight: 700;
-	font-display: swap;
-	font-style: italic;
-}
-
-.font-general-bold-italic {
-	font-family: 'GeneralSans-BoldItalic';
-}
-
-.game-shell {
-	background: #070a12;
-	color: #f8fafc;
-}
-
-.game-grid {
-	background-image: linear-gradient(rgba(69, 204, 232, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(69, 204, 232, 0.055) 1px, transparent 1px);
-	background-size: 54px 54px;
-	mask-image: linear-gradient(to bottom, black, transparent 92%);
-}
-
-.game-panel {
-	border: 1px solid rgba(103, 232, 249, 0.18);
-	background: linear-gradient(135deg, rgba(13, 22, 38, 0.96), rgba(10, 12, 24, 0.96));
-	box-shadow: inset 0 1px rgba(255,255,255,0.035), 0 24px 90px -62px rgba(34,211,238,0.7);
-}
-
-.game-button-primary {
-	border: 1px solid rgba(103, 232, 249, 0.72);
-	background: #67e8f9;
-	color: #07111b;
-	transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.game-button-primary:hover {
-	background: #a5f3fc;
-	box-shadow: 0 0 28px -8px rgba(103,232,249,0.8);
-	transform: translateY(-1px);
-}
-
-.game-button-secondary {
-	border: 1px solid rgba(255,255,255,0.15);
-	background: rgba(255,255,255,0.035);
-	color: #e2e8f0;
-	transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.game-button-secondary:hover {
-	border-color: rgba(167,139,250,0.6);
-	background: rgba(167,139,250,0.08);
-}
-
-.game-title-glow {
-	text-shadow: 0 0 38px rgba(34,211,238,0.24);
-}
-
-.game-pad {
-	display: flex;
-	width: 38px;
-	height: 38px;
-	align-items: center;
-	justify-content: center;
-	border: 1px solid rgba(103,232,249,0.28);
-	background: rgba(7,10,18,0.78);
-	color: rgba(207,250,254,0.82);
-	backdrop-filter: blur(10px);
-	touch-action: none;
-	transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease, transform 130ms ease;
-}
-
-.game-pad:hover,
-.game-pad.is-active {
-	transform: scale(0.96);
-	border-color: rgba(103,232,249,0.8);
-	background: rgba(34,211,238,0.2);
-	color: #cffafe;
-}
-
-.engine-editor {
-	background: radial-gradient(ellipse at 53% 43%, rgba(20, 52, 82, 0.38), transparent 57%);
-}
-
-.engine-viewport {
-	cursor: grab;
-	outline: none;
-}
-
-.engine-viewport:active {
-	cursor: grabbing;
-}
-
-.engine-tool-button {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	border: 1px solid rgba(255,255,255,0.07);
-	background: rgba(255,255,255,0.035);
-	padding: 0.35rem 0.5rem;
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	font-size: 8px;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: #94a3b8;
-	transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
-}
-
-.engine-tool-button:hover,
-.engine-tool-button.is-active {
-	border-color: rgba(103,232,249,0.34);
-	background: rgba(34,211,238,0.1);
-	color: #cffafe;
-}
-
-.engine-tool-button.is-running {
-	border-color: rgba(52,211,153,0.3);
-	background: rgba(16,185,129,0.11);
-	color: #a7f3d0;
-}
-
-.engine-tool-button:focus-visible {
-	outline: 1px solid #67e8f9;
-	outline-offset: 2px;
-}
-
-/* Scroll to top style */
-.scrollToTop {
-	@apply bg-indigo-600;
-	@apply text-white;
-	position: fixed;
-	width: 100%;
-	align-items: center;
-	height: 20px;
-	justify-content: center;
-	z-index: 999;
-	cursor: pointer;
-	animation: fadeIn 0.3s;
-	transition: opacity 0.4s;
-	opacity: 1;
-}
-
-.scrollToTop:hover {
-	opacity: 1;
-}
-
-.timeline {
-	position: relative;
-	padding: 0;
-  }
-  
-  .timeline-item {
-	display: flex;
-	margin-bottom: 20px;
-  }
-  
-  .timeline-item::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 3px;
-	height: 100%;
-	background-color: #000; /* Warna garis timeline */
-  }
-  
-  .timeline-content {
-	padding-left: 10px;
-  }
-
-@keyframes fadeIn {
-	0% {
-		opacity: 0;
+@media (min-width: 1024px) {
+	.room-stage {
+		--room-height: calc(100vh - 4rem);
 	}
-	100% {
-		opacity: 0.5;
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
 	}
 }
