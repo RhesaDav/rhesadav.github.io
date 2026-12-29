@@ -6,7 +6,6 @@ import ProjectSingle from '@/components/projects/ProjectSingle';
 import RoomExperience from '@/components/room/RoomExperience';
 import AppFooter from '@/components/shared/AppFooter';
 import { projectsData } from '@/data/projectData';
-import Link from 'next/link';
 
 export default function Home() {
 	return (
@@ -35,9 +34,8 @@ export default function Home() {
 					<p className="eyebrow">Projects</p>
 					<h2 id="projects-title">Selected work</h2>
 					<div className="grid gap-8">
-						{projectsData.map((project) => <ProjectSingle key={project.title} project={project} compact />)}
+						{projectsData.map((project) => <ProjectSingle key={project.title} project={project} />)}
 					</div>
-					<Link href="/projects" className="mt-8 inline-flex w-fit items-center gap-2 text-accent underline underline-offset-4">View all projects →</Link>
 				</section>
 				<section id="experience" aria-labelledby="experience-title">
 					<p className="eyebrow">Experience</p>
