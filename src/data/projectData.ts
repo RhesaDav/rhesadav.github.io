@@ -1,5 +1,7 @@
 export type PortfolioProject = {
 	title: string;
+	slug: string;
+	screenshots?: { src: string; alt: string }[];
 	category: string;
 	notes: string;
 	repository?: string;
@@ -12,6 +14,7 @@ export type PortfolioProject = {
 export const projectsData: PortfolioProject[] = [
 	{
 		title: 'UnduhAset',
+		slug: 'unduhaset',
 		category: 'Digital asset storefront',
 		notes: 'QRIS checkout and the credit wallet are two parts of the same purchase flow. The storefront is built with React and TypeScript. An Express API and PostgreSQL database support the web app and its admin panel.',
 		repository: 'https://github.com/pickaset/fullstack',
@@ -22,6 +25,7 @@ export const projectsData: PortfolioProject[] = [
 	},
 	{
 		title: 'Dgtechpremium',
+		slug: 'dgtechpremium',
 		category: 'Subscription management',
 		notes: 'Members and administrators each have a dashboard. The service pairs a Next.js web app with a companion Chrome extension, and uses Prisma with PostgreSQL for its data.',
 		href: 'https://github.com/RhesaDav/dgtechpremium',
@@ -31,6 +35,7 @@ export const projectsData: PortfolioProject[] = [
 	},
 	{
 		title: 'OshiStream',
+		slug: 'oshistream',
 		category: 'Web project',
 		notes: 'Open the live site to explore OshiStream, or follow the project repository on GitHub.',
 		repository: 'https://github.com/osu48/oshistream',

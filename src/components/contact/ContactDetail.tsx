@@ -1,17 +1,14 @@
-import { FiArrowUpRight, FiGithub, FiInstagram, FiLinkedin, FiMail } from 'react-icons/fi';
+import { FiArrowUpRight, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 
 const contacts = [
 	{ name: 'Email', value: 'rhesadav48@gmail.com', href: 'mailto:rhesadav48@gmail.com', icon: FiMail },
 	{ name: 'GitHub', value: 'github.com/RhesaDav', href: 'https://github.com/RhesaDav', icon: FiGithub },
 	{ name: 'LinkedIn', value: 'Rhesa Davinanto', href: 'https://www.linkedin.com/in/rhesa-davinanto/', icon: FiLinkedin },
-	{ name: 'Instagram', value: '@rhesadavinanto', href: 'https://www.instagram.com/rhesadavinanto/', icon: FiInstagram },
 ];
 
 export default function ContactDetails() {
 	return (
-		<aside className="rounded-xl border border-border bg-surface p-6">
-			<h3 className="font-heading text-xl font-semibold text-text">Direct links</h3>
-			<ul className="mt-4 space-y-2">
+		<ul className="space-y-2">
 				{contacts.map(({ name, value, href, icon: Icon }) => (
 					<li key={name}>
 						<a href={href} target={name === 'Email' ? undefined : '_blank'} rel={name === 'Email' ? undefined : 'noreferrer'} className="group flex items-center gap-4 rounded-xl border border-border px-4 py-4 transition-colors hover:border-accent">
@@ -24,7 +21,6 @@ export default function ContactDetails() {
 						</a>
 					</li>
 				))}
-			</ul>
-		</aside>
+		</ul>
 	);
 }

@@ -1,72 +1,97 @@
-import Image from 'next/image';
-import { FiArrowDown, FiArrowRight, FiGithub, FiLinkedin, FiMail, FiMapPin } from 'react-icons/fi';
+import Link from 'next/link';
 import ContactDetails from '@/components/contact/ContactDetail';
-import ContactForm from '@/components/contact/ContactForm';
-import ProjectSingle from '@/components/projects/ProjectSingle';
-import RoomExperience from '@/components/room/RoomExperience';
-import AppFooter from '@/components/shared/AppFooter';
 import { projectsData } from '@/data/projectData';
+import PanelFocus from '@/components/room/PanelFocus';
+import RoomExperience from '@/components/room/RoomExperience';
+import { RoomGate, RoomProgress } from '@/components/room/RoomHud';
+import { panels } from '@/components/room/panels';
 
-export default function Home() {
+export default async function Home({ searchParams }: {
+	searchParams: Promise<{ panel?: string | string[]; project?: string | string[] }>;
+}) {
+	const { panel, project } = await searchParams;
+	const active = panels.find(({ id }) => id === panel);
+	const selected = projectsData.find(({ slug }) => slug === project);
+
 	return (
-		<>
-			<RoomExperience />
-			<main id="portfolio-main" aria-label="Portfolio content" tabIndex={0} className="portfolio-scroll-panel">
-				<section id="hero" aria-labelledby="hero-title">
-					<div>
-						<p className="eyebrow">Full-stack software engineer</p>
-						<h1 id="hero-title">Rhesa <br />Davinanto<span className="text-accent">.</span></h1>
-						<p className="intro">I build the software on both sides of a transaction. My projects connect the checkout a customer uses to pay with the APIs and dashboards that help a team run its service.</p>
-						<p className="mt-4 flex items-center gap-2 text-sm text-muted"><FiMapPin className="text-accent" /> Indonesia</p>
-						<div className="mt-8 flex flex-wrap gap-4">
-							<a href="#projects" className="action primary">View projects <FiArrowRight /></a>
-							<a href="#contact" className="action"><FiMail /> Contact me</a>
-						</div>
-						<div className="socials">
-							<a href="https://github.com/RhesaDav" aria-label="GitHub"><FiGithub /></a>
-							<a href="https://www.linkedin.com/in/rhesa-davinanto/" aria-label="LinkedIn"><FiLinkedin /></a>
-							<a href="mailto:rhesadav48@gmail.com" aria-label="Email"><FiMail /></a>
-						</div>
-					</div>
-					<a href="#projects" className="scroll-note"><FiArrowDown /> Scroll to explore</a>
-				</section>
-				<section id="projects" aria-labelledby="projects-title">
-					<p className="eyebrow">Projects</p>
-					<h2 id="projects-title">Selected work</h2>
-					<div className="grid gap-8">
-						{projectsData.map((project) => <ProjectSingle key={project.title} project={project} />)}
-					</div>
-				</section>
-				<section id="experience" aria-labelledby="experience-title">
-					<p className="eyebrow">Experience</p>
-					<h2 id="experience-title">Engineering experience</h2>
-					{[
-						['Web performance', 'Delivering static assets', 'My frontend work includes caching and versioning static resources so browsers can reuse files between visits and pick up changes when a release ships.'],
-						['Collaboration', 'Working through a release', 'I have worked in Scrum teams using GitFlow, pull requests and code review to coordinate changes across frontend and backend development.'],
-					].map(([area, name, detail]) => (
-						<article key={name} className="border-l border-border pb-8 pl-6">
-							<p className="font-mono text-xs text-accent">{area}</p>
-							<h3 className="my-2 font-heading text-2xl">{name}</h3>
-							<p className="text-muted">{detail}</p>
-						</article>
+		<main className="fixed inset-0 flex flex-col overflow-hidden bg-background text-text">
+			<RoomGate active={active?.id}>
+			<header inert={Boolean(active)} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 pt-[max(8px,env(safe-area-inset-top))]">
+				<span className="font-heading font-bold">Rhesa Davinanto</span>
+				<nav aria-label="Room objects" className="order-last flex w-full flex-wrap gap-x-2 sm:order-none sm:w-auto">
+					{panels.map(({ id, label, title }) => (
+						<Link key={id} id={'object-' + id} href={'/?panel=' + id} aria-label={label + ': ' + title}
+							aria-current={active?.id === id ? 'page' : undefined} className="inline-flex min-h-12 items-center rounded-xl px-2 hover:text-accent">
+							{label}
+						</Link>
 					))}
-				</section>
-				<section id="about" aria-labelledby="about-title">
-					<p className="eyebrow">About</p>
-					<h2 id="about-title">Behind the desk</h2>
-					<Image src="/images/profile.jpeg" alt="Rhesa Davinanto" width={144} height={144} className="mb-6 aspect-square rounded-xl object-cover grayscale"/>
-					<p className="intro">I work in JavaScript and TypeScript across the browser and Node.js. On a team, I use pull requests and code reviews to discuss changes before they ship. Away from the keyboard, I enjoy reading, writing and public speaking.</p>
-					<ul className="mt-6 flex flex-wrap gap-2">
-						{Array.from(new Set(projectsData.flatMap(p => p.technologies))).map(tech => <li key={tech} className="rounded-xl border border-border px-4 py-2 font-mono text-xs">{tech}</li>)}
-					</ul>
-				</section>
-				<section id="contact" aria-labelledby="contact-title">
-					<p className="eyebrow">Contact</p>
-					<h2 id="contact-title">Get in touch</h2>
-					<div className="grid gap-4"><ContactDetails /><ContactForm /></div>
-				</section>
-				<AppFooter />
-			</main>
-		</>
+				</nav>
+				<RoomProgress active={active?.id} />
+				<a href="/files/rhesa-davinanto.pdf" download className="inline-flex min-h-12 items-center text-accent">Download CV</a>
+			</header>
+
+			<div className="relative flex min-h-0 flex-1 flex-col">
+				<div className="relative min-h-0 flex-1">
+					<RoomExperience activePanel={active?.id} />
+				</div>
+
+				{panels.map(({ id, title }) => (
+					<section key={id} id={'panel-' + id} hidden={active?.id !== id} tabIndex={-1}
+						role="dialog" aria-modal="true" aria-labelledby={'title-' + id}
+						className="absolute inset-x-0 bottom-0 z-10 max-h-[min(80dvh,100%)] overflow-auto overscroll-contain rounded-xl border border-border bg-surface px-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:inset-x-auto sm:left-1/2 sm:w-[calc(100%-32px)] sm:max-w-[640px] sm:-translate-x-1/2 sm:px-8 sm:pb-8">
+						<div className="sticky top-0 z-10 mb-4 flex items-center justify-between gap-4 border-b border-border bg-surface py-2">
+							<h2 id={'title-' + id} className="font-heading text-2xl font-bold">{title}</h2>
+							<Link href="/" className="inline-flex min-h-12 items-center rounded-xl border border-border px-4 hover:border-accent">Close</Link>
+						</div>
+
+						{id === 'projects' && (
+							<>
+								<ul className="grid gap-4 sm:grid-cols-3" aria-label="Project icons">
+									{projectsData.map(({ slug, title: name }) => (
+										<li key={slug}>
+											<Link href={'/?panel=projects&project=' + slug} aria-current={selected?.slug === slug ? 'page' : undefined}
+												className="block rounded-xl border border-border p-4 hover:border-accent">{name}</Link>
+										</li>
+									))}
+								</ul>
+								{projectsData.map((entry) => (
+									<article key={entry.slug} hidden={selected?.slug !== entry.slug} className="mt-4 rounded-xl border border-border p-4">
+										<h3 className="font-heading text-xl font-bold">{entry.title}</h3>
+										<p className="my-4 text-muted">{entry.description}</p>
+										<Link className="text-accent underline" href={'/projects/' + entry.slug}>Read case study</Link>
+									</article>
+								))}
+								<Link href="/projects" className="mt-4 inline-block text-accent underline">All projects</Link>
+							</>
+						)}
+						{id === 'experience' && (
+							<ol className="grid gap-4" aria-label="Quest log">
+								<li className="rounded-xl border border-border p-4">
+									<h3 className="font-heading font-bold">Delivering static assets</h3>
+									<p className="mt-2 text-muted">My frontend work includes caching and versioning static resources so browsers can reuse files between visits and pick up changes when a release ships.</p>
+								</li>
+								<li className="rounded-xl border border-border p-4">
+									<h3 className="font-heading font-bold">Working through a release</h3>
+									<p className="mt-2 text-muted">I have worked in Scrum teams using GitFlow, pull requests and code review to coordinate changes across frontend and backend development.</p>
+								</li>
+							</ol>
+						)}
+						{id === 'about' && (
+							<>
+								<p className="text-muted">I’m Rhesa Davinanto, a full-stack software engineer in Indonesia. I build checkout interfaces, APIs, and dashboards.</p>
+								<ul className="mt-4 flex flex-wrap gap-2" aria-label="Skills inventory">
+									{['TypeScript', 'React', 'Next.js', 'Node.js', 'Express', 'PostgreSQL'].map((skill) => (
+										<li key={skill} className="rounded-xl border border-border px-4 py-2 font-mono text-sm">{skill}</li>
+									))}
+								</ul>
+							</>
+						)}
+						{id === 'contact' && <ContactDetails />}
+					</section>
+				))}
+			</div>
+			<PanelFocus active={active?.id} />
+			</RoomGate>
+		</main>
 	);
 }

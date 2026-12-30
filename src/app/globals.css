@@ -201,7 +201,7 @@ body {
 	flex: none;
 }
 
-h1,h2 {
+.portfolio-scroll-panel :is(h1,h2) {
 	font-family: var(--font-space-grotesk);
 	font-weight: 700;
 	letter-spacing: -.055em;
@@ -209,11 +209,11 @@ h1,h2 {
 	margin: 24px 0;
 }
 
-h1 {
+.portfolio-scroll-panel h1 {
 	font-size: clamp(2.5rem,6vw,4.5rem);
 }
 
-h2 {
+.portfolio-scroll-panel h2 {
 	font-size: clamp(2rem,4vw,3rem);
 	margin-bottom: 32px;
 }
@@ -302,10 +302,10 @@ h2 {
 	.portfolio-scroll-panel section {
 	padding: 32px 0;
 	}
-	h1 {
+	.portfolio-scroll-panel h1 {
 	margin: 16px 0;
 	}
-	h1 br {
+	.portfolio-scroll-panel h1 br {
 	display: none;
 	}
 	.intro {

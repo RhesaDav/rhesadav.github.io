@@ -1,181 +1,201 @@
 'use client';
 
-import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
-import { Studio } from './Studio';
-import { Canvas, useThree } from '@react-three/fiber';
-import { OrthographicCamera } from '@react-three/drei';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import * as THREE from 'three';
-import RoomFallback from '@/components/room/RoomFallback';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useRouter } from 'next/navigation';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Group, OrthographicCamera, Vector3 } from 'three';
+import RoomFallback from './RoomFallback';
+import type { PanelId } from './panels';
+import { routeAcrossRoom } from './roomPath';
 import {
-	Bookshelf,
-	Chair,
-	Desk,
-	Lamp,
-	Monitor,
-	Phone,
-	RoomLighting,
-	TimelineBoard,
-} from '@/components/room/RoomObjects';
+	Bookshelf, Chair, Desk, Lamp, Monitor, Phone, RoomLighting, StudioShell, TimelineBoard, Character,
+} from './RoomObjects';
 
-gsap.registerPlugin(ScrollTrigger);
+const target = new Vector3(0, 1, 0);
+const position = new Vector3(10, 9, 10);
+const destinations = {
+	projects: { stand: new Vector3(0.9, 0, -2.27), focus: new Vector3(0, 1.5, -3.5), zoom: 2.5 },
+	experience: { stand: new Vector3(-3, 0, -1), focus: new Vector3(-3.9, 2.2, -1), zoom: 2.2 },
+	about: { stand: new Vector3(-2.6, 0, 1.8), focus: new Vector3(-3.6, 1.2, 1.8), zoom: 2.2 },
+	contact: { stand: new Vector3(1.85, 0, -2.75), focus: new Vector3(1, 0.87, -2.9), zoom: 3 },
+} satisfies Record<PanelId, { stand: Vector3; focus: Vector3; zoom: number }>;
 
-const heroTarget = new THREE.Vector3(0, 1, 0);
-const cameraOffset = new THREE.Vector3(10, 8, 10);
-const roomCorners = Array.from({ length: 8 }, (_, index) => new THREE.Vector3(
-	index & 1 ? 4 : -4,
-	index & 2 ? 4 : 0,
-	index & 4 ? 4 : -4,
-));
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type CameraPose = { x: number; y: number; z: number; zoom: number };
-
-function RoomCameraFit({ cameraRef }: { cameraRef: React.RefObject<THREE.OrthographicCamera | null> }) {
+function OverviewCamera({ overviewZoom }: { overviewZoom: RefObject<number> }) {
+	const camera = useThree((state) => state.camera);
 	const size = useThree((state) => state.size);
 	const invalidate = useThree((state) => state.invalidate);
 
 	useLayoutEffect(() => {
-		const camera = cameraRef.current;
-		if (!camera || size.width < 1 || size.height < 1) return;
+		if (!(camera instanceof OrthographicCamera) || !size.width || !size.height) return;
+		const overview = camera.clone();
+		overview.position.copy(position);
+		overview.lookAt(target);
+		overview.updateMatrixWorld();
+		camera.quaternion.copy(overview.quaternion);
+		camera.updateMatrixWorld();
+
+		const corner = new Vector3();
+		let halfWidth = 0;
+		let halfHeight = 0;
+		for (const x of [-4.1, 4.1]) {
+			for (const y of [-0.16, 4]) {
+				for (const z of [-4.1, 4.1]) {
+					corner.set(x, y, z).applyMatrix4(overview.matrixWorldInverse);
+					halfWidth = Math.max(halfWidth, Math.abs(corner.x));
+					halfHeight = Math.max(halfHeight, Math.abs(corner.y));
+				}
+			}
+		}
 
 		const aspect = size.width / size.height;
 		camera.left = -aspect;
 		camera.right = aspect;
 		camera.top = 1;
 		camera.bottom = -1;
-		camera.position.copy(heroTarget).add(cameraOffset);
-		camera.up.set(0, 1, 0);
-		camera.lookAt(heroTarget);
-		camera.updateMatrixWorld();
-		camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
-
-		let halfWidth = 0;
-		let halfHeight = 0;
-		for (const corner of roomCorners) {
-			const point = corner.clone().applyMatrix4(camera.matrixWorldInverse);
-			halfWidth = Math.max(halfWidth, Math.abs(point.x));
-			halfHeight = Math.max(halfHeight, Math.abs(point.y));
-		}
-
-		const padding = 1.12;
-		const heroZoom = Math.min(aspect / (halfWidth * padding), 1 / (halfHeight * padding));
-		camera.zoom = heroZoom;
+		overviewZoom.current = 0.92 * Math.min(aspect / halfWidth, 1 / halfHeight);
 		camera.updateProjectionMatrix();
 		invalidate();
-
-		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (reducedMotion) return;
-
-		const sectionPoses = [
-			{ id: 'projects', target: [0, 1.5, -3.5], factor: 2.5 },
-			{ id: 'experience', target: [-3.9, 2.2, -1], factor: 2.2 },
-			{ id: 'about', target: [-3.6, 1.2, 1.8], factor: 2.2 },
-			{ id: 'contact', target: [1, 0.87, -2.9], factor: 3 },
-		] as const;
-		const pose: CameraPose = { x: 0, y: 1, z: 0, zoom: heroZoom };
-		const main = document.getElementById('portfolio-main');
-		if (!main) return;
-
-		const applyPose = () => {
-			camera.position.set(pose.x,pose.y,pose.z).add(cameraOffset);
-			camera.zoom = pose.zoom;
-			camera.updateProjectionMatrix();
-			invalidate();
-		};
-		const timeline = gsap.timeline({ paused: true });
-		let last = 0;
-		for (const section of sectionPoses) {
-			const element = document.getElementById(section.id);
-			if (!element) continue;
-			const end = element.offsetTop - main.offsetTop;
-			const duration = Math.min(end - last, window.innerHeight * .7);
-			const [x,y,z] = section.target;
-			timeline.to(pose, {
-				x, y, z, zoom: heroZoom * section.factor,
-				duration, ease: 'power2.inOut', onUpdate: applyPose,
-			}, end-duration);
-			last = end;
-		}
-		const trigger = ScrollTrigger.create({
-			animation: timeline, start: 0, end: last, scrub: true,
-		});
-		return () => { trigger.kill(); timeline.kill(); };
-	}, [cameraRef, invalidate, size.width, size.height]);
+	}, [camera, size.width, size.height, invalidate, overviewZoom]);
 
 	return null;
 }
 
-const RoomHint = createContext<(value: string) => void>(() => {});
-const destinations: Record<string,string> = {
-	projects: 'Open selected projects', experience: 'Explore engineering experience',
-	about: 'Meet Rhesa', contact: 'Open contact details', hero: 'Back to the introduction',
-};
+type RoomProps = { activePanel?: PanelId; onHover: (panel?: PanelId) => void };
 
-function InteractiveObject({
-	center,
-	section,
-	children,
-}: {
-	center: [number, number, number];
-	section: string;
-	children: React.ReactNode;
-}) {
-	const showHint = useContext(RoomHint);
-	const [hovered, setHovered] = useState(false);
-	return (
-		<group
-			position={center}
-			scale={hovered ? 1.045 : 1}
-			onPointerOver={(event) => { event.stopPropagation(); setHovered(true); showHint(destinations[section]); }}
-			onPointerOut={(event) => { event.stopPropagation(); setHovered(false); showHint(''); }}
-			onClick={(event) => {
+function RoomScene({ activePanel, onHover }: RoomProps) {
+	const router = useRouter();
+	const invalidate = useThree((state) => state.invalidate);
+	const character = useRef<Group>(null);
+	const overviewZoom = useRef(1);
+	const phase = useRef<'idle' | 'walking' | 'zooming' | 'opening' | 'focused'>('idle');
+	const route = useRef<Vector3[]>([]);
+	const visit = useRef<PanelId | undefined>(undefined);
+	const zoomProgress = useRef(0);
+
+	useLayoutEffect(() => {
+		if (!activePanel || activePanel !== visit.current) {
+			phase.current = 'idle';
+			visit.current = undefined;
+			zoomProgress.current = 0;
+			invalidate();
+		}
+	}, [activePanel, invalidate]);
+
+	const openPanel = (panel: PanelId) => router.push('/?panel=' + panel, { scroll: false });
+
+	function startWalk(destination: Vector3, panel?: PanelId) {
+		if (activePanel || (phase.current !== 'idle' && !(phase.current === 'walking' && !visit.current))) return;
+		const actor = character.current;
+		if (!actor) return;
+		onHover(undefined);
+		if (reducedMotion()) {
+			route.current = [];
+			phase.current = panel ? 'focused' : 'idle';
+			visit.current = panel;
+			if (panel) openPanel(panel);
+			else {
+				const next = routeAcrossRoom(actor.position, destination);
+				if (next?.length) actor.position.copy(next[next.length - 1]);
+				invalidate();
+			}
+			return;
+		}
+		const next = routeAcrossRoom(actor.position, destination);
+		if (!next) return;
+		route.current = next;
+		visit.current = panel;
+		phase.current = 'walking';
+		invalidate();
+	}
+
+	useFrame(({ camera }, delta) => {
+		if (!(camera instanceof OrthographicCamera)) return;
+		const step = Math.min(delta, 0.05);
+		const actor = character.current;
+		if (phase.current === 'walking' && actor) {
+			const destination = route.current[0];
+			const distance = actor.position.distanceTo(destination);
+			const travel = step * 2.8;
+			if (distance <= travel) {
+				actor.position.copy(destination);
+				route.current.shift();
+				if (!route.current.length) phase.current = visit.current ? 'zooming' : 'idle';
+			} else {
+				actor.position.lerp(destination, travel / distance);
+			}
+		}
+		if (phase.current === 'zooming') {
+			zoomProgress.current = Math.min(1, zoomProgress.current + step / 0.65);
+		}
+
+		const panel = visit.current;
+		const destination = panel ? destinations[panel] : undefined;
+		const progress = zoomProgress.current;
+		const eased = progress * progress * (3 - 2 * progress);
+		const focus = destination?.focus ?? target;
+		camera.position.set(
+			position.x + (focus.x - target.x) * eased,
+			position.y + (focus.y - target.y) * eased,
+			position.z + (focus.z - target.z) * eased,
+		);
+		camera.zoom = overviewZoom.current * (1 + ((destination?.zoom ?? 1) - 1) * eased);
+		camera.updateProjectionMatrix();
+
+		if (phase.current === 'opening' && panel) {
+			phase.current = 'focused';
+			openPanel(panel);
+		} else if (phase.current === 'zooming' && progress === 1) {
+			phase.current = 'opening';
+		}
+		if (phase.current === 'walking' || phase.current === 'zooming' || phase.current === 'opening') invalidate();
+	});
+
+	function objectEvents(panel: PanelId) {
+		return {
+			onPointerOver: (event: ThreeEvent<PointerEvent>) => {
 				event.stopPropagation();
-				const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-				document.getElementById(section)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-			}}
-		>
-			<group position={[-center[0], -center[1], -center[2]]}>{children}</group>
-		</group>
-	);
-}
+				if (phase.current === 'idle') onHover(panel);
+			},
+			onPointerOut: () => onHover(undefined),
+			onClick: (event: ThreeEvent<MouseEvent>) => {
+				event.stopPropagation();
+				startWalk(destinations[panel].stand, panel);
+			},
+		};
+	}
 
-function DeveloperRoom() {
 	return (
 		<>
+			<OverviewCamera overviewZoom={overviewZoom} />
 			<RoomLighting />
-			<Studio />
-			<InteractiveObject center={[0, 0.8, -3.2]} section="projects"><Desk /></InteractiveObject>
-			<InteractiveObject center={[0, 1.5, -3.5]} section="projects"><Monitor /></InteractiveObject>
-			<InteractiveObject center={[-1.1, 1.3, -3.3]} section="hero"><Lamp /></InteractiveObject>
-			<InteractiveObject center={[1, 0.87, -2.9]} section="contact"><Phone /></InteractiveObject>
-			<InteractiveObject center={[0, 0.6, -2.1]} section="experience"><Chair /></InteractiveObject>
-			<InteractiveObject center={[-3.88, 2.2, -1]} section="experience"><TimelineBoard /></InteractiveObject>
-			<InteractiveObject center={[-3.6, 1.2, 1.8]} section="about"><Bookshelf /></InteractiveObject>
+			<StudioShell onFloorClick={(event) => {
+				if (event.point.y >= -0.001 && event.delta < 5) startWalk(event.point);
+			}} />
+			<Desk />
+			<group {...objectEvents('projects')}><Monitor /></group>
+			<Lamp />
+			<group {...objectEvents('contact')}><Phone /></group>
+			<Chair />
+			<group {...objectEvents('experience')}><TimelineBoard /></group>
+			<group {...objectEvents('about')}><Bookshelf /></group>
+			<Character groupRef={character} />
 		</>
 	);
 }
 
-export default function RoomCanvas() {
-	const [hint, setHint] = useState('');
-	const cameraRef = useRef<THREE.OrthographicCamera>(null);
-
+export default function RoomCanvas(props: RoomProps) {
 	return (
-		<>
 		<Canvas
-			shadows
 			orthographic
-			frameloop="demand"
+			shadows
+			camera={{ manual: true, position: [10, 9, 10], near: 0.1, far: 80 }}
 			dpr={[1, 1.5]}
-			gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
-			camera={{ position: [10, 9, 10], zoom: 1, near: 0.1, far: 80 }}
+			frameloop="demand"
 			fallback={<RoomFallback />}
 		>
-			<OrthographicCamera manual ref={cameraRef} makeDefault position={[10, 9, 10]} zoom={1} near={0.1} far={80} />
-			<RoomCameraFit cameraRef={cameraRef} />
-			<RoomHint.Provider value={setHint}><DeveloperRoom /></RoomHint.Provider>
+			<RoomScene {...props} />
 		</Canvas>
-		<p className="pointer-events-none absolute left-4 top-4 rounded-xl border border-border bg-background px-4 py-2 font-mono text-xs text-muted">{hint || 'Select an object to explore the room'}</p>
-		</>
 	);
 }

@@ -1,3 +1,7 @@
+import type { Ref } from 'react';
+import type { Group } from 'three';
+import type { ThreeEvent } from '@react-three/fiber';
+
 const color = {
 	background: '#0B0E17',
 	surface: '#151A28',
@@ -171,5 +175,39 @@ export function RoomLighting() {
 			<pointLight color={color.accent} intensity={13} distance={4.6} decay={2} position={[-1.1, 1.5, -3.3]} />
 			<pointLight color={color.screen} intensity={2.4} distance={4} decay={2} position={[0, 1.5, -3.3]} />
 		</>
+	);
+}
+
+export function StudioShell({ onFloorClick }: { onFloorClick?: (event: ThreeEvent<MouseEvent>) => void }) {
+	return (
+		<group>
+			<mesh position={[0, -0.08, 0]} receiveShadow onClick={onFloorClick}>
+				<boxGeometry args={[8, 0.16, 8]} />
+				<meshStandardMaterial color={color.border} roughness={1} flatShading />
+			</mesh>
+			<mesh position={[0, 2, -4]}>
+				<boxGeometry args={[8, 4, 0.16]} />
+				<meshStandardMaterial color={color.surface} roughness={1} flatShading />
+			</mesh>
+			<mesh position={[-4, 2, 0.04]}>
+				<boxGeometry args={[0.16, 4, 8.08]} />
+				<meshStandardMaterial color={color.border} roughness={1} flatShading />
+			</mesh>
+		</group>
+	);
+}
+
+export function Character({ groupRef }: { groupRef?: Ref<Group> }) {
+	return (
+		<group ref={groupRef} position={[1, 0, 1]}>
+			<mesh castShadow position={[0, 0.45, 0]}>
+				<capsuleGeometry args={[0.23, 0.44, 4, 8]} />
+				<meshStandardMaterial color={color.accent} roughness={1} flatShading />
+			</mesh>
+			<mesh castShadow position={[0, 1.08, 0]}>
+				<sphereGeometry args={[0.2, 12, 8]} />
+				<meshStandardMaterial color={color.text} roughness={1} flatShading />
+			</mesh>
+		</group>
 	);
 }
